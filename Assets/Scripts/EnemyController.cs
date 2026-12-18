@@ -26,6 +26,10 @@ public class EnemyController : MonoBehaviour
 {
     const float DESTROY_HEIGHT = -6f;
 
+    [Header("Power-Up Drop")]
+    [SerializeField] GameObject[] powerUps;
+    [SerializeField, Range(0f, 1f)] float powerUpDropChance = 0.25f;
+
     [Header("Settings")]
     // Velocidad de descenso de la nave enemiga.
     [SerializeField] float speed;
@@ -66,7 +70,10 @@ public class EnemyController : MonoBehaviour
     */
     void OnTriggerEnter2D(Collider2D other)
     {
-        DestroyEnemy();
+        if (other.CompareTag("PlayerShoot"))
+        {
+            DestroyEnemy();
+        }
     }
 
     /*
@@ -94,6 +101,19 @@ public class EnemyController : MonoBehaviour
         // Crear efecto de explosión en la posición actual.
         Instantiate(explosion, transform.position, Quaternion.identity);
         
+        // Posibilidad de soltar un power-up al destruirse.
+        if (powerUps != null &&
+            powerUps.Length > 0 &&
+            Random.value < powerUpDropChance)
+        {
+            int randomIndex = Random.Range(0, powerUps.Length);
+
+            Instantiate(
+                powerUps[randomIndex],
+                transform.position,
+                Quaternion.identity
+            );
+        }
         // Eliminar la nave enemiga de la escena.
         Destroy(gameObject);
     }

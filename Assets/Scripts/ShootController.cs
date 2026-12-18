@@ -41,7 +41,7 @@ public class ShootController : MonoBehaviour
             Destroy(gameObject);
         
         // Desplazar proyectil verticalmente hacia arriba a velocidad constante.
-        transform.Translate(Vector3.up * speed * Time.deltaTime);
+        transform.Translate(transform.up * speed * Time.deltaTime, Space.World);
     }
 
     /*

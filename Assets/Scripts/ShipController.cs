@@ -51,6 +51,9 @@ public class ShipController : MonoBehaviour
     // Número de ciclos de parpadeo durante la entrada.
     [SerializeField] float blinkNum;
 
+    PlayerPowerUps powerUps;
+    float nextShootTime;
+
     // Física de la nave para aplicar fuerzas de movimiento.
     Rigidbody2D rb;
     // Dirección de movimiento normalizada, calculada desde los ejes de entrada.
@@ -70,6 +73,8 @@ public class ShipController : MonoBehaviour
         // Obtener referencia al Rigidbody2D para aplicar fuerzas.
         rb = GetComponent<Rigidbody2D>();    
 
+        powerUps = GetComponent<PlayerPowerUps>();
+
         // Obtener referencia al GameManager para consultar estados.
         game = GameManager.GetInstance();
 
@@ -78,20 +83,37 @@ public class ShipController : MonoBehaviour
     }
 
     void Update()
+{
+    if (active && !game.IsPaused() && Input.GetButton("Fire1"))
     {
-        // Detectar entrada de disparo solo si:
-        // 1. La nave está activa (terminó animación de entrada).
-        // 2. El juego no está en pausa.
-        // 3. Se presiona el botón de disparo (Fire1).
-        // 
-        // Fire1 mapea a: botón izquierdo del ratón, Left CTRL, o Joystick Button 0.
-        if (active && !game.IsPaused() && Input.GetButtonDown("Fire1")) 
+        if (Time.time >= nextShootTime)
         {
-            // Calcular posición del disparo ligeramente por delante de la nave.
-            Vector3 position = transform.position;
-            Vector3 shootPosition = new Vector3(position.x, position.y + SHOOT_OFFSET, position.z);
-            
-            // Instanciar proyectil en la posición calculada.
+            Shoot();
+
+            nextShootTime = Time.time + powerUps.GetShootInterval();
+        }
+    }
+}
+
+    void Shoot()
+    {
+        Vector3 position = transform.position;
+
+        if (powerUps != null && powerUps.HasTripleShot())
+        {
+            Instantiate(shoot, position + Vector3.up * SHOOT_OFFSET,
+                Quaternion.Euler(0, 0, 15));
+
+            Instantiate(shoot, position + Vector3.up * SHOOT_OFFSET,
+                Quaternion.identity);
+
+            Instantiate(shoot, position + Vector3.up * SHOOT_OFFSET,
+                Quaternion.Euler(0, 0, -15));
+        }
+        else
+        {
+            Vector3 shootPosition = position + Vector3.up * SHOOT_OFFSET;
+
             Instantiate(shoot, shootPosition, Quaternion.identity);
         }
     }
@@ -141,7 +163,10 @@ public class ShipController : MonoBehaviour
         // Verificar si colisionó con objetos peligrosos.
         if (tag == "Enemy" || tag == "AsteroidBig" || tag == "AsteroidSmall")
         {
-            DestroyShip();
+            if (powerUps == null || !powerUps.HasShield())
+            {
+                DestroyShip();
+            }
         }
     }
 
@@ -154,7 +179,10 @@ public class ShipController : MonoBehaviour
     {
         if (other.tag == "Enemy")
         {
-            DestroyShip();
+           if (powerUps == null || !powerUps.HasShield())
+            {
+                DestroyShip();
+            }
         }
     }
 

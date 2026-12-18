@@ -84,6 +84,19 @@ public class GameManager : MonoBehaviour
         return paused;
     }
 
+    public void AddLife()
+    {
+        lives++;
+
+        if (sfxExtra != null)
+        {
+            AudioSource.PlayClipAtPoint(
+                sfxExtra,
+                Camera.main.transform.position
+            );
+        }
+    }
+
     /*
     GetInstance
     Acceso público a la instancia singleton del GameManager.
